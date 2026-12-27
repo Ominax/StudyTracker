@@ -352,7 +352,7 @@
   function Presence({ person, lessons, now }) {
     const doing = lessons.find((l) => l.uid === person.uid && l.status === 'doing');
     if (doing) return html`<p class="live"><i></i>${nameOf(doing, person)}, <${Countdown} lesson=${doing} /> ${L.plannedSec(doing) ? 'left' : ''}</p>`;
-    return html`<p class="soft">${now - person.lastSeen < ONLINE_MS ? 'Online' : person.lastSeen ? `Last here ${L.ago(person.lastSeen, now)}` : ''}</p>`;
+    return null;
   }
 
   function Block({ lesson, person, own, now, first, onOpen }) {

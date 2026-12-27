@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playwrite+NZ+Guides&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@200..1000&display=swap')
 :root {
   color-scheme: light dark;
   --paper: #fff; --ink: #141414; --soft: #666; --line: #e8e8e8; --control: #8a8a8a; --bad: #b3261e;
@@ -14,7 +14,7 @@
 .s5 { --c: var(--c5); } .s6 { --c: var(--c6); } .s7 { --c: var(--c7); } .s8 { --c: var(--c8); }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.45 'Playwrite NZ Guides', system-ui, sans-serif; overflow-wrap: anywhere; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.45 'Nunito', system-ui, sans-serif; overflow-wrap: anywhere; }
 #app { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; }
 h1, h2, h3, p, ul, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul { list-style: none; }

@@ -525,80 +525,7 @@
       </div>`;
   }
 
-  // ---------- History ----------
-
-  function Heatmap({ person, days, from, today }) {
-    const [tip, setTip] = useState(null);
-    // The most recent weeks that fit; older days are in the log below.
-    const start = L.addDays(L.weekStart(today), -7 * 16) > from ? L.addDays(L.weekStart(today), -7 * 16) : from;
-    const cells = [];
-    for (let d = start; d <= today; d = L.addDays(d, 1)) cells.push(d);
-    const months = cells.filter((d, i) => i % 7 === 0).map((d, i, all) => (i === 0 || d.slice(5, 7) !== all[i - 1].slice(5, 7) ? { i, d } : null)).filter(Boolean)
-      .filter((m, i, all) => !all[i + 1] || all[i + 1].i - m.i > 1);
-    const level = (x) => {
-      if (!x) return 'rest';
-      if (x.sec < 60 && !x.done) return 'missed';
-      return x.sec < 3600 ? 'l1' : x.sec < 7200 ? 'l2' : x.sec < 14400 ? 'l3' : 'l4';
-    };
-    return html`<div class="heat" onPointerLeave=${() => setTip(null)}>
-      <div class="months" aria-hidden="true">${months.map((m) => html`<span style=${`grid-column:${m.i + 1} / span 3`}>${L.formatDay(m.d, { month: 'short' })}</span>`)}</div>
-      <div class="grid" role="img" aria-label=${`${person.name}: study time per day over the last 17 weeks. The daily log below lists the same days.`}>
-        ${cells.map((d) => html`<i key=${d} class=${level(days[d])} onPointerEnter=${(e) => {
-          const box = e.target.closest('.heat').getBoundingClientRect(), r = e.target.getBoundingClientRect();
-          setTip({ d, x: Math.min(Math.max(r.left - box.left + r.width / 2, 80), box.width - 80), y: r.top - box.top });
-        }}></i>`)}
-      </div>
-      ${tip && html`<div class="tip" style=${`left:${tip.x}px;top:${tip.y}px`}><b>${days[tip.d] ? L.duration(days[tip.d].sec) : 'Nothing planned'}</b><span>${L.formatDay(tip.d, { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>`}
-    </div>`;
-  }
-
-  function HistoryView({ state, me, partner, today, now, setDay }) {
-    const [shown, setShown] = useState(14);
-    const [length, setLength] = useState(7);
-    const people = [me, partner].filter(Boolean).map((person) => {
-      const lessons = state.lessons.filter((l) => l.uid === person.uid && l.date <= today);
-      const days = L.byDay(lessons, now);
-      return { person, lessons, days, streak: L.streak(days, L.dayIn(person.tz, now)), recent: lessons.filter((l) => l.date > L.addDays(today, -length)) };
-    });
-    const logDays = [...new Set(people.flatMap((p) => Object.keys(p.days)))].sort().reverse();
-    return html`
-      <header class="head"><h1>History</h1></header>
-      <div class="filter">
-        <div class="switch" role="group" aria-label="Time range">
-          ${[7, 30, 90].map((n) => html`<button key=${n} aria-pressed=${length === n ? 'true' : 'false'} onClick=${() => setLength(n)}>${n} days</button>`)}
-        </div>
-      </div>
-      <div class="pair">
-        ${people.map((p) => html`<div key=${p.person.uid}>
-          <${Summary} person=${p.person} lessons=${p.recent} now=${now} heading=${p.person.name} />
-          <p class="streak">Streak: <b>${plural(p.streak, 'day')}</b></p>
-          <${Heatmap} person=${p.person} days=${p.days} from=${state.from} today=${today} />
-          <p class="legend">${[['missed', 'None'], ['l1', 'Under 1 h'], ['l2', '1 to 2 h'], ['l3', '2 to 4 h'], ['l4', 'Over 4 h']].map(([c, label]) => html`<span><i class=${c}></i>${label}</span>`)}</p>
-        </div>`)}
-      </div>
-      <p class="soft under">A streak counts planned days in a row with some study. Days with nothing planned don’t break it.</p>
-      <section class="log" aria-label="Daily log">
-        <h2>Daily log</h2>
-        ${!logDays.length && html`<p class="soft">Your study time will be listed here, day by day.</p>`}
-        ${logDays.slice(0, shown).map((d) => html`<article key=${d}>
-          <h3><button onClick=${() => setDay(d)}>${L.formatDay(d, { weekday: 'short', day: 'numeric', month: 'short', ...(d.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) })}</button></h3>
-          ${people.map((p) => {
-            const list = p.lessons.filter((l) => l.date === d).sort((a, b) => (a.startMin ?? 1441) - (b.startMin ?? 1441));
-            return html`<div>
-              <p>${p.person.name} <span class="soft">${list.length ? L.duration(p.days[d].sec) : 'nothing planned'}</span></p>
-              <ul>${list.map((l) => html`<li key=${l.id}><${Dot} color=${L.subjectOf(l, p.person.subjects).color} /><span>${nameOf(l, p.person)}${detailOf(l, p.person) && `: ${detailOf(l, p.person)}`} <small>${
-                L.spentSec(l, now) >= 30 ? L.duration(L.spentSec(l, now)) : l.status === 'done' ? 'finished' : 'not studied'}</small></span></li>`)}</ul>
-            </div>`;
-          })}
-        </article>`)}
-        <div class="more">
-          ${logDays.length > shown
-            ? html`<button class="btn" onClick=${() => setShown(shown + 28)}>Show more days</button>`
-            : html`<button class="btn" onClick=${() => { store.loadEarlier(); setShown(shown + 28); }}>Look further back than ${L.formatDay(state.from, { day: 'numeric', month: 'short', year: 'numeric' })}</button>`}
-        </div>
-      </section>`;
-  }
-
+  
   // ---------- Shell ----------
 
   function Toast() {
@@ -680,7 +607,7 @@
     const tab = (id, label) => html`<button aria-current=${view === id ? 'page' : null} onClick=${() => { if (id === 'day') setDayOnly(null); setView(id); scrollTo(0, 0); }}>${label}</button>`;
     return html`
       <div class="top">
-        <nav aria-label="Main">${tab('day', 'Day')}${tab('week', 'Week')}${tab('history', 'History')}</nav>
+        <nav aria-label="Main">${tab('day', 'Day')}${tab('week', 'Week')}</nav>
         ${offline && html`<p>Offline. Changes sync when you’re back.</p>`}
         <button class="btn plain" onClick=${() => setProfile(true)}>Profile</button>
       </div>
@@ -689,7 +616,6 @@
       <main>
         ${view === 'day' && html`<${DayView} ...${props} day=${day || today} />`}
         ${view === 'week' && html`<${WeekView} ...${props} week=${week || L.weekStart(today)} setWeek=${setWeek} />`}
-        ${view === 'history' && html`<${HistoryView} ...${props} />`}
       </main>
       ${block && (block.uid && block.uid !== me.uid
         ? html`<${ViewBlock} key=${block.id} lesson=${block} person=${partner} now=${now} onClose=${close} />`
